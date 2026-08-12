@@ -80,9 +80,10 @@ conda list --explicit > env.lock     # your deps AND the model + engine + runtim
 conda create -n ci --file env.lock   # CI rebuilds it exactly
 ```
 
-A production catalog pins each model to an immutable commit and verifies its SHA-256 on install, so
-"the same lockfile" also means "the same weights." *(In this POC the revision is a mutable branch and
-the fetch isn't yet checksum-verified — that's the one hardening step left.)*
+And "the same lockfile" means "the same weights," not just the same package metadata. Each model
+package pins its weights to an **immutable commit** (not a mutable branch), and every file is
+**verified by SHA-256 on fetch** — a mismatch is discarded, never linked into the env. So the
+kilobyte lockfile transitively fixes the multi-gigabyte weights too.
 
 **No two-runtime problem.** The moment a developer needs vLLM throughput or a GPU format Ollama
 doesn't serve, they'd be running two runtimes with two CUDA-management paths side by side.
@@ -106,6 +107,32 @@ It's a deliberate default for a specific user, not a claim that refusing is univ
 - **It matches and installs; it does not operate a fleet.** conda owns no daemon, no PID tracking,
   no restart-on-crash. `conda model serve` is a thin foreground hand-off to the engine's own server
   (Ctrl-C stops it), not a supervised service.
+
+## What this is today, and what the standard makes it
+
+The mechanism is real and tested now — with the `conda-model-plugin`, on stock conda. What broadens
+it from "conda plus a plugin" to "an ecosystem primitive" is a small standard other managers adopt.
+Two horizons, kept separate so the claim stays honest:
+
+**Today, with the plugin (built and tested):**
+- A model resolves as a `depends` edge; format→engine and hardware→virtual-package gates refuse an
+  unrunnable stack at solve time.
+- Weights pin to an immutable commit and are SHA-256-verified on fetch, so the lockfile reproduces
+  the exact bytes.
+- The `__gpu_mem` VRAM floor is enforced by the plugin at install time (and stays a vacuous no-op
+  under pixi/mamba, so the same packages install everywhere).
+
+**What community adoption of the standard adds** — see the [tech tree](tech-tree.md) for the full
+tier list:
+- **A CEP for standard weight-fetch + model metadata**, so pixi and mamba resolve and fetch models
+  natively — no per-manager CLI shim, no plugin required for the VRAM gate.
+- **`constrains`-on-virtual-packages honored at solve time**, retiring the plugin's post-solve VRAM
+  check in favor of a purely declarative gate.
+- **A hosted, governed catalog** (`anaconda-models`) that serves weights end to end, closing the
+  runtime dependency on a third-party host for air-gapped and enterprise use.
+
+The path from the first list to the second is adoption, not invention — the packaging convention
+already works under conda, mamba, and pixi.
 
 For the mechanics — the pointer file, the solver matching, the run handoff — see
 [how-it-works.md](how-it-works.md).
