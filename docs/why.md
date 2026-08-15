@@ -23,7 +23,7 @@ model:
 | User installs your tool| `pip install yourtool` — no model     | `conda install yourtool` — model included |
 | Get the model          | user runs `ollama pull X` by hand     | resolved in the same solve               |
 | Engine                 | user installs/matches it separately   | resolved in the same solve               |
-| Wrong hardware         | discovers at runtime, if ever         | **refused at solve time**                |
+| Wrong hardware         | discovers at runtime, if ever         | **refused before installation**          |
 | Reproduce on CI        | install Ollama + pull + hope tag matches | it's in the lockfile                  |
 
 The gap isn't that Ollama is slow. It's that the dependency edge **doesn't exist** in Ollama at all.
@@ -115,19 +115,20 @@ it from "conda plus a plugin" to "an ecosystem primitive" is a small standard ot
 Two horizons, kept separate so the claim stays honest:
 
 **Today, with the plugin (built and tested):**
-- A model resolves as a `depends` edge; format→engine and hardware→virtual-package gates refuse an
-  unrunnable stack at solve time.
+- A model resolves as a `depends` edge. Format, engine, and hardware gates refuse an unrunnable stack
+  before installation.
 - Weights pin to an immutable commit and are SHA-256-verified on fetch, so the lockfile reproduces
   the exact bytes.
-- The `__gpu_mem` VRAM floor is enforced by the plugin at install time (and stays a vacuous no-op
-  under pixi/mamba, so the same packages install everywhere).
+- Conda-libmamba-solver 26.7 and newer enforce the plugin's `__gpu_mem` constraint natively. Earlier
+  solver releases and the classic solver use the plugin's post-solve compatibility check. Without
+  the plugin, pixi and mamba do not report `__gpu_mem`, so the same packages remain installable.
 
 **What community adoption of the standard adds** — see the [tech tree](tech-tree.md) for the full
 tier list:
 - **A CEP for standard weight-fetch + model metadata**, so pixi and mamba resolve and fetch models
   natively — no per-manager CLI shim, no plugin required for the VRAM gate.
-- **`constrains`-on-virtual-packages honored at solve time**, retiring the plugin's post-solve VRAM
-  check in favor of a purely declarative gate.
+- **A standard `__gpu_mem` reporter across clients**, making the existing declarative VRAM constraint
+  available without a conda-specific plugin.
 - **A hosted, governed catalog** (`anaconda-models`) that serves weights end to end, closing the
   runtime dependency on a third-party host for air-gapped and enterprise use.
 
