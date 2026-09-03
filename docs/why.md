@@ -36,8 +36,8 @@ Drawing that edge is the entire point.
 ```yaml
 requirements:
   run:
-    - conda-model-runtime 0.1.0 py_1
-    - qwen2.5-0.5b-gguf 1.0.0 q4_k_m_3
+    - conda-model-runtime 0.1.0 py_2
+    - qwen2.5-0.5b-gguf 1.0.0 q4_k_m_4
 ```
 
 One install brings the whole stack:
