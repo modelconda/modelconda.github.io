@@ -36,8 +36,8 @@ Drawing that edge is the entire point.
 ```yaml
 requirements:
   run:
-    - qwen2.5-0.5b-gguf     # the tuned model this tool needs
-    - llamacpp-engine       # an engine that can serve it
+    - conda-model-runtime 0.1.0 py_1
+    - qwen2.5-0.5b-gguf 1.0.0 q4_k_m_3
 ```
 
 One install brings the whole stack:
@@ -46,6 +46,7 @@ One install brings the whole stack:
 $ conda install doc-summarizer
 The following NEW packages will be INSTALLED:
   doc-summarizer     ::doc-summarizer-2.1.0
+  conda-model-runtime ::conda-model-runtime-0.1.0
   llamacpp-engine    ::llamacpp-engine-0.3.0
   qwen2.5-0.5b-gguf  ::qwen2.5-0.5b-gguf-1.0.0
   llama.cpp          pkgs/main::llama.cpp-...      # the real runtime, from defaults
