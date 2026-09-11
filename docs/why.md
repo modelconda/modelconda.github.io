@@ -37,7 +37,7 @@ Drawing that edge is the entire point.
 requirements:
   run:
     - conda-model-runtime 0.1.0 py_2
-    - qwen2.5-0.5b-gguf 1.0.0 q4_k_m_4
+    - qwen2.5-0.5b 1.0.0 gguf_q4km_*
 ```
 
 One install brings the whole stack:
@@ -48,7 +48,7 @@ The following NEW packages will be INSTALLED:
   doc-summarizer     ::doc-summarizer-2.1.0
   conda-model-runtime ::conda-model-runtime-0.1.0
   llamacpp-engine    ::llamacpp-engine-0.3.0
-  qwen2.5-0.5b-gguf  ::qwen2.5-0.5b-gguf-1.0.0
+  qwen2.5-0.5b  ::qwen2.5-0.5b-1.0.0
   llama.cpp          pkgs/main::llama.cpp-...      # the real runtime, from defaults
 ```
 
