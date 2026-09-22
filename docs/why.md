@@ -62,7 +62,7 @@ Make the model a GPU-only one, and the tool inherits that constraint transitivel
 no NVIDIA GPU, the whole thing is refused **before anything installs**:
 
 ```console
-$ conda install qwen2.5-7b-gptq        # GPTQ → vllm-engine → __cuda / __gpu_mem
+$ conda install "qwen2.5-7b[build=gptq_*]"   # GPTQ → vllm-engine → __cuda / __gpu_mem
 LibMambaUnsatisfiableError: nothing provides __cuda >=12 needed by vllm-engine
 ```
 
