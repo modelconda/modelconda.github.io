@@ -15,11 +15,9 @@ Other native runtime platforms are described in the [package catalog](../package
 ```bash
 pixi run --locked -e package build-channel
 pixi shell --locked -e workspace
-export CONDA_MODEL_NO_PREFETCH=1
 ```
 
-Run from the repository root. Disable install-time prefetch so you can fetch the
-weights in a separate step.
+Run from the repository root.
 
 The recording uses a fresh Python-only target selected by `$MODEL_PREFIX`.
 The commands below use a fixed example path. Recording preparation downloads the
@@ -45,6 +43,11 @@ Choose the model format and quantization. Its package pulls in
 `llamacpp-engine` and llama.cpp. The
 [architecture graph](../explanation/architecture.md#the-package-graph) explains
 those dependency edges.
+
+Weights are lazy by default: installation adds the pointer, and weights download on first use
+or with the explicit `fetch` below. With the plugin, only `CONDA_MODEL_PREFETCH=1` opts into
+install-time prefetch; unset or any other value leaves it off. Conda offline mode skips prefetch
+even with opt-in, and prefetch failures never abort installation.
 
 ## Inspect and verify
 
