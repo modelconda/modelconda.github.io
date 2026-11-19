@@ -8,12 +8,12 @@ Enter
 Sleep 2s
 Type `conda() { command conda "$@" 2>&1 | sed "s|$PWD|<checkout>|g"; }`
 Enter
-Type `export PS1='$ ' && export CONDA_MODEL_NO_PREFETCH=1 && set -e -o pipefail && export MODEL_PREFIX=$(mktemp -d ./demos/.env/first-model.XXXXXX)`
+Type `export PS1='$ ' && set -e -o pipefail && export MODEL_PREFIX=$(mktemp -d ./demos/.env/first-model.XXXXXX)`
 Enter
 Type `conda create -y -p "$MODEL_PREFIX" --solver libmamba --override-channels -c ./channel -c https://repo.anaconda.com/pkgs/main python=3.13`
 Enter
 Wait+Line@5m /^\$ *$/
-Type `export CONDA_MODEL_NO_PREFETCH=1 && export PS1='$ ' && set -e -o pipefail && clear`
+Type `export PS1='$ ' && set -e -o pipefail && clear`
 Enter
 Wait+Line /^\$ *$/
 Show
