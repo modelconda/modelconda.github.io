@@ -33,9 +33,13 @@ or declare these dependencies in your own recipe with
 
 ## From pointer to verified weights
 
-Normal model packages contain metadata. The weight files stay at their source
-until the runtime fetches them. A pointer records the immutable source revision,
-exact size, and SHA-256 digest. Fetching does not invoke the package solver.
+Normal model packages contain metadata only. Installation is lazy by default: weights stay at their
+source until first `run`, `chat`, `serve`, or `decide`, or explicit `fetch`. A pointer records the
+immutable source revision, exact size, and SHA-256 digest. Fetching does not invoke the package solver.
+
+The optional conda plugin can prefetch at install time with `CONDA_MODEL_PREFETCH=1`, but only the
+exact value `"1"` enables it; unset or any other value leaves it off. Conda offline mode skips prefetch
+even with opt-in, and prefetch failures never abort the package transaction.
 
 ```{mermaid}
 :caption: Verified materialization happens before inference.
@@ -74,6 +78,24 @@ verification stamps. A clean first use needs access to the remote files unless
 a separately built package owns the weight payload. Read the
 [materialization reference](../how-it-works.md#materialization-and-failures)
 for ownership, concurrency, and cleanup details.
+
+## Server launch metadata
+
+Every engine package installs a `conda-model-engine.json` descriptor, even when its `serve` map is
+empty. The proposed portable contract covers `schema_version`, `engine`, `runtime`, and `serve`: the
+serve entry selects a task's binary and argument template, API protocol and endpoint, authentication,
+and user-argument policy. Conda-model extends it with `module`, `run`, and `chat` for its own
+execution paths. Python adapters are the extension path for new engines; native modes are built into
+the runtime. The pointer's optional `engine_args` supplies model-specific flags for serving and
+llama.cpp's temporary decision server.
+
+Serving composes the resolved binary, substituted descriptor template, authentication, pointer
+`engine_args`, and user flags in that order. A descriptor without `auth` cannot honor `--api-key`, so
+the runtime refuses that request. A missing descriptor is an installation error with a reinstall
+instruction, never a reason to use a hardcoded fallback. Conda-model also requires decision run
+metadata to serve a decision model safely; if it is absent, upgrade the engine. See the
+[engine descriptor contract](../how-it-works.md#engine-descriptor-contract) and
+[engine authoring guide](../package-authoring.md#add-an-engine) for the validation rules.
 
 ## Three interfaces, one runtime
 

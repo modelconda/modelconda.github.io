@@ -4,8 +4,17 @@ Declare the model your application needs as a package dependency. Conda installs
 the application with a compatible inference engine and native runtime.
 
 Model packages contain small pointers to weight files at immutable revisions.
-Fetch those files explicitly or let the runtime fetch them on first use. The
-runtime checks their size and SHA-256 digest before inference.
+Installation is lazy by default: weights download on first `run`/`chat`/`serve`/`decide`
+or explicit `fetch`. The runtime checks their size and SHA-256 digest before inference.
+
+With the conda plugin, `CONDA_MODEL_PREFETCH=1` is the only opt-in for install-time
+prefetch; unset or any other value leaves it off. Conda offline mode skips prefetch
+even with opt-in, and prefetch failures never abort installation.
+
+Engine packages install [serve descriptors](how-it-works.md#engine-descriptor-contract), while
+pointers own model-specific `engine_args`. Inspect an environment with `cm list [--json]` or
+`conda model list --json`; the [JSON inventory](reference/commands.md#installed-model-inventory)
+includes weight presence, serve metadata, and the declared GPU-memory floor.
 
 :::{important}
 This is an unreleased prototype. Build the checked-in recipes to try it locally.

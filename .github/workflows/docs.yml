@@ -39,6 +39,7 @@ jobs:
           persist-credentials: false
       - uses: prefix-dev/setup-pixi@5185adfbffb4bd703da3010310260805d89ebb11 # v0.9.6
         with:
+          pixi-version: v0.74.0
           environments: docs
       - run: pixi run --locked -e docs docs
       - name: Upload browsable PR preview
