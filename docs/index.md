@@ -1,4 +1,4 @@
-# conda-model
+# ModelConda
 
 Declare the model your application needs as a package dependency. Conda installs
 the application with a compatible inference engine and native runtime.
@@ -11,9 +11,9 @@ With the conda plugin, `CONDA_MODEL_PREFETCH=1` is the only opt-in for install-t
 prefetch; unset or any other value leaves it off. Conda offline mode skips prefetch
 even with opt-in, and prefetch failures never abort installation.
 
-Engine packages install [serve descriptors](how-it-works.md#engine-descriptor-contract), while
+Engine packages install [serve descriptors](https://modelconda.org/conda-model/how-it-works/#engine-descriptor-contract), while
 pointers own model-specific `engine_args`. Inspect an environment with `cm list [--json]` or
-`conda model list --json`; the [JSON inventory](reference/commands.md#installed-model-inventory)
+`conda model list --json`; the [JSON inventory](https://modelconda.org/conda-model/reference/commands/#installed-model-inventory)
 includes weight presence, serve metadata, and the declared GPU-memory floor.
 
 :::{important}
@@ -30,39 +30,42 @@ reported capacity. Real NVIDIA inference remains unverified.
 :link: tutorials/index
 :link-type: doc
 
-Install an application and run your first packaged model.
-:::
-
-:::{grid-item-card} How-to guides
-:link: how-to/index
-:link-type: doc
-
-Build packages, use a workspace, and reproduce model workflows.
-:::
-
-:::{grid-item-card} Reference
-:link: reference/index
-:link-type: doc
-
-Look up packages, supported commands, platforms, and pointer metadata.
+Install and run your first packaged model.
 :::
 
 :::{grid-item-card} Explanation
 :link: explanation/index
 :link-type: doc
 
-Understand how the packages work together, and where the prototype stops.
+How models, engines, and runtimes depend on each other, and why.
+:::
+
+:::{grid-item-card} conda-model
+:link: https://modelconda.org/conda-model/
+
+The `conda model` plugin, `cm`, commands, and the pointer format.
+:::
+
+:::{grid-item-card} Recipes
+:link: https://modelconda.org/recipes/
+
+The package catalog, and how to write a recipe for a model or engine.
+:::
+
+:::{grid-item-card} Examples
+:link: https://modelconda.org/examples/
+
+Applications that depend on models, workspaces, and serving many models.
 :::
 ::::
 
 ## Follow the model through the system
 
-[Project source on GitHub](https://github.com/modelconda/modelconda.github.io)
-is available to authorized repository readers.
+The source is in the [modelconda](https://github.com/modelconda) organization on GitHub.
 
 1. [Install and inspect a model](tutorials/first-model.md) with `conda model`.
-2. [Run an application](tutorials/first-application.md) whose recipe declares that model.
-3. [Repeat the workflow in a workspace](how-to/use-workspaces.md) with tasks and a lock.
+2. [Run an application](https://modelconda.org/examples/tutorials/first-application/) whose recipe declares that model.
+3. [Repeat the workflow in a workspace](https://modelconda.org/examples/how-to/use-workspaces/) with tasks and a lock.
 4. [Read the architecture](explanation/architecture.md) to connect package resolution,
    verified fetching, and inference.
 
@@ -73,7 +76,5 @@ GGUF format and llama.cpp. The application runs without the model plugin.
 :hidden:
 
 tutorials/index
-how-to/index
-reference/index
 explanation/index
 ```

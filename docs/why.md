@@ -122,8 +122,7 @@ Two horizons, kept separate so the claim stays honest:
   solver releases and the classic solver use the plugin's post-solve compatibility check. Without
   the plugin, pixi and mamba do not report `__gpu_mem`, so the same packages remain installable.
 
-**What community adoption of the standard adds:** see the [tech tree](tech-tree.md) for the full
-tier list:
+**What community adoption of the standard adds:**
 - **A CEP for standard weight-fetch + model metadata**, so pixi and mamba resolve and fetch models
   natively, with no per-manager CLI shim or plugin required for the VRAM gate.
 - **A standard `__gpu_mem` reporter across clients**, making the existing declarative VRAM constraint
@@ -135,4 +134,4 @@ The path from the first list to the second is adoption. The packaging convention
 conda, mamba, and pixi.
 
 For the mechanics of the pointer file, solver matching, and run handoff, see
-[how-it-works.md](how-it-works.md).
+[how-it-works.md](https://modelconda.org/conda-model/how-it-works/).

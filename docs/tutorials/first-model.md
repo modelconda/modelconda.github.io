@@ -10,7 +10,7 @@ live in a separate target environment.
 
 This walkthrough uses Apple Silicon and the isolated `workspace` tooling host.
 The host installs the editable model plugin from this checkout, not base.
-Other native runtime platforms are described in the [package catalog](../packages.md).
+Other native runtime platforms are described in the [package catalog](https://modelconda.org/recipes/packages/).
 
 ```bash
 pixi run --locked -e package build-channel
@@ -72,7 +72,7 @@ Llama.cpp generates the response. This tiny model lets you try the workflow,
 but does not provide a quality benchmark. The native runtime may also print its
 banner and timing information.
 
-Next, [install an application](first-application.md) that declares the model
-for you, then [run it with workspace tasks](../how-to/use-workspaces.md).
+Next, [install an application](https://modelconda.org/examples/tutorials/first-application/) that declares the model
+for you, then [run it with workspace tasks](https://modelconda.org/examples/how-to/use-workspaces/).
 For exact command forms and the plugin-free `cm` alternative, see
-[commands and environments](../reference/commands.md).
+[commands and environments](https://modelconda.org/conda-model/reference/commands/).
