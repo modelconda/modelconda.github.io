@@ -1,7 +1,7 @@
 # Your first model
 
 Install a model with `conda model`, inspect its metadata, and run a prompt.
-The plugin lives in the conda tooling host. The model, engine, and shared runtime
+The plugin lives in the conda tooling host. The model, engine, and `conda-model-core`
 live in a separate target environment.
 
 {{ application_demo }}

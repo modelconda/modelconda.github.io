@@ -5,7 +5,7 @@ the application with a compatible inference engine and native runtime.
 
 Model packages contain small pointers to weight files at immutable revisions.
 Installation is lazy by default: weights download on first `run`/`chat`/`serve`/`decide`
-or explicit `fetch`. The runtime checks their size and SHA-256 digest before inference.
+or explicit `fetch`. `conda-model-core` checks their size and SHA-256 digest before inference.
 
 With the conda plugin, `CONDA_MODEL_PREFETCH=1` is the only opt-in for install-time
 prefetch; unset or any other value leaves it off. Conda offline mode skips prefetch
@@ -51,7 +51,7 @@ Look up packages, supported commands, platforms, and pointer metadata.
 :link: explanation/index
 :link-type: doc
 
-Understand how the packages and runtime work, and where the prototype stops.
+Understand how the packages work together, and where the prototype stops.
 :::
 ::::
 
