@@ -1,6 +1,6 @@
 # Architecture
 
-Conda resolves the packages at installation time. The runtime fetches and verifies
+Conda resolves the packages at installation time. `conda-model-core` fetches and verifies
 model weights before passing them to the inference engine. You can try the plugin
 in [your first model](../tutorials/first-model.md), or run a packaged application
 without it in [your first application](../tutorials/first-application.md).
@@ -11,7 +11,7 @@ Arrows below mean a declared package dependency, not a network download.
 
 ```{mermaid}
 :caption: An application declares its model, and the model declares its engine.
-:alt: doc-summarizer depends on Qwen GGUF and the shared runtime. Qwen depends on the llama.cpp engine, which depends on the native llama.cpp runtime.
+:alt: doc-summarizer depends on Qwen GGUF and conda-model-core. Qwen depends on the llama.cpp engine, which depends on the native llama.cpp runtime.
 
 flowchart TD
     App["doc-summarizer"] --> Model["qwen2.5-0.5b: GGUF build"]
@@ -43,12 +43,12 @@ even with opt-in, and prefetch failures never abort the package transaction.
 
 ```{mermaid}
 :caption: Verified materialization happens before inference.
-:alt: A CLI or application asks the runtime to validate a pointer, reuse verified local data or download and verify remote bytes, then start the declared engine.
+:alt: A CLI or application asks conda-model-core to validate a pointer, reuse verified local data or download and verify remote bytes, then start the declared engine.
 
 sequenceDiagram
     actor User
     participant CLI as conda model / cm / application
-    participant Runtime as Shared runtime
+    participant Runtime as conda-model-core
     participant Cache as Local cache and prefix
     participant Remote as HTTPS weight source
     participant Engine as Declared inference engine
@@ -86,22 +86,22 @@ empty. The proposed portable contract covers `schema_version`, `engine`, `runtim
 serve entry selects a task's binary and argument template, API protocol and endpoint, authentication,
 and user-argument policy. Conda-model extends it with `module`, `run`, and `chat` for its own
 execution paths. Python adapters are the extension path for new engines; native modes are built into
-the runtime. The pointer's optional `engine_args` supplies model-specific flags for serving and
+`conda-model-core`. The pointer's optional `engine_args` supplies model-specific flags for serving and
 llama.cpp's temporary decision server.
 
 Serving composes the resolved binary, substituted descriptor template, authentication, pointer
 `engine_args`, and user flags in that order. A descriptor without `auth` cannot honor `--api-key`, so
-the runtime refuses that request. A missing descriptor is an installation error with a reinstall
+`conda-model-core` refuses that request. A missing descriptor is an installation error with a reinstall
 instruction, never a reason to use a hardcoded fallback. Conda-model also requires decision run
 metadata to serve a decision model safely; if it is absent, upgrade the engine. See the
 [engine descriptor contract](../how-it-works.md#engine-descriptor-contract) and
 [engine authoring guide](../package-authoring.md#add-an-engine) for the validation rules.
 
-## Three interfaces, one runtime
+## Three interfaces, one core package
 
 ```{mermaid}
-:caption: Workspace orchestration and the optional plugin do not replace the model runtime.
-:alt: A workspace manifest manages a locked application environment. The optional conda model plugin, manager-neutral cm command, and applications all use the shared runtime, which dispatches to installed engines.
+:caption: Workspace orchestration and the optional plugin do not replace conda-model-core.
+:alt: A workspace manifest manages a locked application environment. The optional conda model plugin, manager-neutral cm command, and applications all use conda-model-core, which dispatches to installed engines.
 
 flowchart TD
     Manifest["conda.toml + local conda.lock"] --> Workspace["conda-workspaces: install and tasks"]
