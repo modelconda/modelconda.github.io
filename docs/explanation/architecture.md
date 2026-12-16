@@ -15,7 +15,7 @@ Arrows below mean a declared package dependency, not a network download.
 
 flowchart TD
     App["doc-summarizer"] --> Model["qwen2.5-0.5b: GGUF build"]
-    App --> Runtime["conda-model-runtime"]
+    App --> Runtime["conda-model-core"]
     App --> Mutex["model-format: gguf"]
     Model --> Engine["llamacpp-engine"]
     Model --> Runtime
@@ -106,7 +106,7 @@ metadata to serve a decision model safely; if it is absent, upgrade the engine. 
 flowchart TD
     Manifest["conda.toml + local conda.lock"] --> Workspace["conda-workspaces: install and tasks"]
     Workspace --> Prefix["Application environment"]
-    Plugin["Optional host plugin: conda model"] --> Runtime["Shared conda-model-runtime"]
+    Plugin["Optional host plugin: conda model"] --> Runtime["Shared conda-model-core"]
     Plugin -. "-p selects target prefix" .-> Prefix
     Prefix --> App["doc-summarizer"]
     Prefix --> CM["cm: plugin-free CLI"]
