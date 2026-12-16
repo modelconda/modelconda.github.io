@@ -128,7 +128,7 @@ tier list:
   natively, with no per-manager CLI shim or plugin required for the VRAM gate.
 - **A standard `__gpu_mem` reporter across clients**, making the existing declarative VRAM constraint
   available without a conda-specific plugin.
-- **A hosted, governed catalog** (`anaconda-models`) that serves weights end to end, closing the
+- **A hosted, governed catalog** that serves weights end to end, closing the
   runtime dependency on a third-party host for air-gapped and enterprise use.
 
 The path from the first list to the second is adoption. The packaging convention already works under
