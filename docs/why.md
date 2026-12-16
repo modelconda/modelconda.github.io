@@ -37,7 +37,7 @@ Drawing that edge is the entire point.
 ```yaml
 requirements:
   run:
-    - conda-model-runtime 0.1.0 py_17
+    - conda-model-core 0.1.0 py_18
     - qwen2.5-0.5b 1.0.0 gguf_q4km_*
 ```
 
@@ -47,7 +47,7 @@ One install brings the whole stack:
 $ conda install doc-summarizer
 The following NEW packages will be INSTALLED:
   doc-summarizer     ::doc-summarizer-2.1.0
-  conda-model-runtime ::conda-model-runtime-0.1.0
+  conda-model-core ::conda-model-core-0.1.0
   llamacpp-engine    ::llamacpp-engine-0.3.0
   qwen2.5-0.5b  ::qwen2.5-0.5b-1.0.0
   llama.cpp          pkgs/main::llama.cpp-...      # the real runtime, from defaults
@@ -109,7 +109,7 @@ because that suits its intended user. It is not a claim that refusal is universa
 
 ## What this is today, and what the standard makes it
 
-The mechanism is real and tested now with the `conda-model-plugin` on stock conda. A small standard
+The mechanism is real and tested now with the `conda-model` on stock conda. A small standard
 adopted by other managers would broaden it from "conda plus a plugin" to "an ecosystem primitive."
 Two horizons, kept separate so the claim stays honest:
 
