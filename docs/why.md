@@ -37,7 +37,7 @@ Drawing that edge is the entire point.
 ```yaml
 requirements:
   run:
-    - conda-model-core 0.1.0 py_18
+    - conda-model-core >=0.2,<0.3
     - qwen2.5-0.5b 1.0.0 gguf_q4km_*
 ```
 
