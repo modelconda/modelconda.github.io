@@ -1,9 +1,8 @@
 # Explanation
 
 The [architecture](architecture.md) explains the package dependencies and `conda-model-core`
-behind the tutorials. Read the motivation for this design next. The tech tree
-describes possible extensions that have not all been implemented. The
-[model admission strategy](model-strategy.md) decides which models can join the
+behind the tutorials. Read the motivation for this design next. The
+[model admission strategy](https://modelconda.org/recipes/explanation/model-strategy/) decides which models can join the
 channels and what each kind of change costs.
 
 ```{toctree}
@@ -11,6 +10,4 @@ channels and what each kind of change costs.
 
 architecture
 ../why
-../tech-tree
-model-strategy
 ```
