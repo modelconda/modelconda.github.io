@@ -6,14 +6,13 @@ live in a separate target environment.
 
 {{ application_demo }}
 
-## Prepare the host and channel
+## Prepare the host
 
 This walkthrough uses Apple Silicon and the isolated `workspace` tooling host.
 The host installs the editable model plugin from this checkout, not base.
 Other native runtime platforms are described in the [package catalog](https://modelconda.org/recipes/packages/).
 
 ```bash
-pixi run --locked -e package build-channel
 pixi shell --locked -e workspace
 ```
 
@@ -28,7 +27,7 @@ step adds the model and engine to the fresh target.
 
 ```bash
 conda create -y -p ./demos/.env/model --solver libmamba \
-  --override-channels -c ./channel -c https://repo.anaconda.com/pkgs/main python=3.13
+  --override-channels -c modelconda -c conda-forge python=3.13
 ```
 
 ## Install the model and its engine
@@ -36,7 +35,7 @@ conda create -y -p ./demos/.env/model --solver libmamba \
 ```bash
 conda model install -y -p ./demos/.env/model qwen2.5-0.5b \
   --format gguf --quant q4_k_m --solver libmamba \
-  --override-channels -c ./channel -c https://repo.anaconda.com/pkgs/main
+  --override-channels -c modelconda -c conda-forge
 ```
 
 Choose the model format and quantization. Its package pulls in

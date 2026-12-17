@@ -10,7 +10,7 @@ Type `conda() { command conda "$@" 2>&1 | sed "s|$PWD|<checkout>|g"; }`
 Enter
 Type `export PS1='$ ' && set -e -o pipefail && export MODEL_PREFIX=$(mktemp -d ./demos/.env/first-model.XXXXXX)`
 Enter
-Type `conda create -y -p "$MODEL_PREFIX" --solver libmamba --override-channels -c ./channel -c https://repo.anaconda.com/pkgs/main python=3.13`
+Type `conda create -y -p "$MODEL_PREFIX" --solver libmamba --override-channels -c modelconda -c conda-forge python=3.13`
 Enter
 Wait+Line@5m /^\$ *$/
 Type `export PS1='$ ' && set -e -o pipefail && clear`
@@ -23,7 +23,7 @@ Enter
 Type "# Select a model format, let conda resolve the engine"
 Enter
 Sleep 500ms
-Type@60ms `conda model install -y -p "$MODEL_PREFIX" qwen2.5-0.5b --format gguf --quant q4_k_m --solver libmamba --override-channels -c ./channel -c https://repo.anaconda.com/pkgs/main`
+Type@60ms `conda model install -y -p "$MODEL_PREFIX" qwen2.5-0.5b --format gguf --quant q4_k_m --solver libmamba --override-channels -c modelconda -c conda-forge`
 Enter
 Wait+Line@5m /^\$ *$/
 Sleep 2s
