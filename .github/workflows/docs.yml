@@ -35,7 +35,7 @@ jobs:
   # "GitHub Actions" with the custom domain.
   pages:
     name: Deploy to GitHub Pages
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [docs]
     runs-on: ubuntu-latest
     permissions:
