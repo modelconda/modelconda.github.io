@@ -14,11 +14,12 @@ that comes with every model does the same work.
 :::{tab-item} conda
 :sync: conda
 
-You need conda 25.5 or newer. If you don't have conda yet, install
-[Miniforge](https://conda-forge.org/download/).
+You need conda 25.5 or newer with conda-forge as its channel. If you don't have conda yet,
+install [Miniforge](https://conda-forge.org/download/), which sets that up.
 
-The packages come from the `modelconda` channel, which is built against conda-forge.
-`--override-channels` keeps other channels, such as defaults, out of the environment.
+The packages come from the `modelconda` channel, which is built against conda-forge, so the
+commands add it with `-c modelconda`. If your conda uses the defaults channel instead, write
+`--override-channels -c modelconda -c conda-forge` wherever this page says `-c modelconda`.
 :::
 
 :::{tab-item} pixi
@@ -46,8 +47,8 @@ Install the `conda-model` plugin into your base environment, where conda runs, t
 environment for the model:
 
 ```bash
-conda install -n base --override-channels -c modelconda -c conda-forge conda-model
-conda create -n qwen --override-channels -c modelconda -c conda-forge python=3.13
+conda install -n base -c modelconda conda-model
+conda create -n qwen
 ```
 :::
 
@@ -72,11 +73,8 @@ cd qwen
 :sync: conda
 
 ```bash
-conda model install -n qwen qwen2.5-0.5b --format gguf --quant q4_k_m \
-  --override-channels -c modelconda -c conda-forge
+conda model install -n qwen -c modelconda qwen2.5-0.5b
 ```
-
-`--format` and `--quant` pick the GGUF build with Q4_K_M quantization.
 :::
 
 :::{tab-item} pixi
@@ -85,12 +83,10 @@ conda model install -n qwen qwen2.5-0.5b --format gguf --quant q4_k_m \
 ```bash
 pixi add qwen2.5-0.5b
 ```
-
-pixi installs the default build, GGUF with Q4_K_M quantization.
 :::
 ::::
 
-The model package depends on `llamacpp-engine`, which brings in llama.cpp, so the engine and its
+Both install the default build: GGUF weights with Q4_K_M quantization. The model package depends on `llamacpp-engine`, which brings in llama.cpp, so the engine and its
 runtime come in the same step. The
 [architecture graph](../explanation/architecture.md#the-package-graph) shows those dependencies.
 
@@ -171,6 +167,39 @@ pixi run cm run qwen2.5-0.5b \
 
 llama.cpp generates the answer, and it may also print its own startup and timing output. The model
 is small enough to try the workflow quickly, but its answers aren't a quality benchmark.
+
+## Try another build
+
+A model comes in several builds, one per weight format and quantization. List them, then install
+a different one:
+
+::::{tab-set}
+:sync-group: tool
+
+:::{tab-item} conda
+:sync: conda
+
+```bash
+conda model search -c modelconda qwen2.5-0.5b
+conda model install -n qwen -c modelconda qwen2.5-0.5b --format gguf --quant q8_0
+```
+
+The search shows each build's engine, GPU memory floor, and platforms. `--format` and `--quant`
+pick the build by name, and conda installs the engine that build needs.
+:::
+
+:::{tab-item} pixi
+:sync: pixi
+
+```bash
+pixi add "qwen2.5-0.5b[build=gguf_q80_*]"
+```
+
+pixi selects the build by its build string. `conda model search` lists the build strings.
+:::
+::::
+
+The next `fetch` or `run` downloads the weights for the new build.
 
 ## Next steps
 
