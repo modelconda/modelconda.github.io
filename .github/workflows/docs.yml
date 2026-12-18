@@ -31,8 +31,8 @@ jobs:
         with:
           path: docs/_build/dirhtml
 
-  # Publishes modelconda.org. Runs only once the repository is public and Pages is set to
-  # "GitHub Actions" with the custom domain.
+  # Publishes modelconda.github.io. The other docs repositories publish under it, for example
+  # modelconda.github.io/conda-model/.
   pages:
     name: Deploy to GitHub Pages
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

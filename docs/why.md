@@ -134,4 +134,4 @@ The path from the first list to the second is adoption. The packaging convention
 conda, mamba, and pixi.
 
 For the mechanics of the pointer file, solver matching, and run handoff, see
-[how-it-works.md](https://modelconda.org/conda-model/how-it-works/).
+[how-it-works.md](https://modelconda.github.io/conda-model/how-it-works/).
