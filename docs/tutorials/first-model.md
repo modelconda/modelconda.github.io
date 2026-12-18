@@ -4,12 +4,12 @@ Install a model with `conda model`, inspect its metadata, and run a prompt.
 The plugin lives in the conda tooling host. The model, engine, and `conda-model-core`
 live in a separate target environment.
 
-{{ application_demo }}
+{{ first_model_demo }}
 
 ## Prepare the host
 
 This walkthrough uses Apple Silicon and the isolated `workspace` tooling host.
-The host installs the editable model plugin from this checkout, not base.
+The host installs the released `conda model` plugin from the modelconda channel, not into base.
 Other native runtime platforms are described in the [package catalog](https://modelconda.github.io/recipes/packages/).
 
 ```bash
@@ -26,7 +26,7 @@ step adds the model and engine to the fresh target.
 ## Create the target environment
 
 ```bash
-conda create -y -p ./demos/.env/model --solver libmamba \
+conda create -y -p ./demos/.env/model \
   --override-channels -c modelconda -c conda-forge python=3.13
 ```
 
@@ -34,7 +34,7 @@ conda create -y -p ./demos/.env/model --solver libmamba \
 
 ```bash
 conda model install -y -p ./demos/.env/model qwen2.5-0.5b \
-  --format gguf --quant q4_k_m --solver libmamba \
+  --format gguf --quant q4_k_m \
   --override-channels -c modelconda -c conda-forge
 ```
 
