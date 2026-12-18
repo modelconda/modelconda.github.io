@@ -3,7 +3,7 @@
 Conda resolves the packages at installation time. `conda-model-core` fetches and verifies
 model weights before passing them to the inference engine. You can try the plugin
 in [your first model](../tutorials/first-model.md), or run a packaged application
-without it in [your first application](https://modelconda.org/examples/tutorials/first-application/).
+without it in [your first application](https://modelconda.github.io/examples/tutorials/first-application/).
 
 ## The package graph
 
@@ -27,9 +27,9 @@ flowchart TD
 
 The solver chooses compatible package artifacts before fetching weights.
 The application pins its GGUF build so classic-solver format preferences cannot
-change its engine. Find other model variants in the [catalog](https://modelconda.org/recipes/packages/),
+change its engine. Find other model variants in the [catalog](https://modelconda.github.io/recipes/packages/),
 or declare these dependencies in your own recipe with
-[package authoring](https://modelconda.org/recipes/package-authoring/).
+[package authoring](https://modelconda.github.io/recipes/package-authoring/).
 
 ## From pointer to verified weights
 
@@ -76,7 +76,7 @@ sequenceDiagram
 Explicit `fetch` requests full verification. Later inference can reuse
 verification stamps. A clean first use needs access to the remote files unless
 a separately built package owns the weight payload. Read the
-[materialization reference](https://modelconda.org/conda-model/how-it-works/#materialization-and-failures)
+[materialization reference](https://modelconda.github.io/conda-model/how-it-works/#materialization-and-failures)
 for ownership, concurrency, and cleanup details.
 
 ## Server launch metadata
@@ -94,8 +94,8 @@ Serving composes the resolved binary, substituted descriptor template, authentic
 `conda-model-core` refuses that request. A missing descriptor is an installation error with a reinstall
 instruction, never a reason to use a hardcoded fallback. Conda-model also requires decision run
 metadata to serve a decision model safely; if it is absent, upgrade the engine. See the
-[engine descriptor contract](https://modelconda.org/conda-model/how-it-works/#engine-descriptor-contract) and
-[engine authoring guide](https://modelconda.org/recipes/package-authoring/#add-an-engine) for the validation rules.
+[engine descriptor contract](https://modelconda.github.io/conda-model/how-it-works/#engine-descriptor-contract) and
+[engine authoring guide](https://modelconda.github.io/recipes/package-authoring/#add-an-engine) for the validation rules.
 
 ## Three interfaces, one core package
 
@@ -117,10 +117,10 @@ flowchart TD
 ```
 
 Declare repeatable application tasks with the
-[workspace guide](https://modelconda.org/examples/how-to/use-workspaces/). The
-[command reference](https://modelconda.org/conda-model/reference/commands/) explains which commands run in the
+[workspace guide](https://modelconda.github.io/examples/how-to/use-workspaces/). The
+[command reference](https://modelconda.github.io/conda-model/reference/commands/) explains which commands run in the
 conda host and which run inside the target environment. For a plugin-free
-installation, follow the [Pixi guide](https://modelconda.org/conda-model/pixi/).
+installation, follow the [Pixi guide](https://modelconda.github.io/conda-model/pixi/).
 
 ## What the graph does not guarantee
 
@@ -132,4 +132,4 @@ installation, follow the [Pixi guide](https://modelconda.org/conda-model/pixi/).
 - Installing an engine does not prove inference on hardware that has not been tested.
 
 Continue with [why models belong in the solve](../why.md) for motivation, or
-[the implementation reference](https://modelconda.org/conda-model/how-it-works/) for exact files and behaviors.
+[the implementation reference](https://modelconda.github.io/conda-model/how-it-works/) for exact files and behaviors.
