@@ -1,69 +1,173 @@
 # Your first model
 
-Install a model with `conda model`, look at what it installed, and run a prompt.
+Install a model, look at what it installed, and run a prompt. Each step has commands for conda and
+for pixi. With conda, the `conda model` plugin provides the commands. With pixi, the `cm` command
+that comes with every model does the same work.
 
 {{ first_model_demo }}
 
 ## Before you start
 
-You need conda 25.5 or newer. If you don't have conda yet, install
-[Miniforge](https://conda-forge.org/download/). The packages run on Linux (x86-64 and ARM64),
-Windows (x86-64), and macOS on Apple Silicon.
+::::{tab-set}
+:sync-group: tool
 
-The model in this tutorial, Qwen 2.5 0.5B, downloads **491 MB** of weights on first use.
+:::{tab-item} conda
+:sync: conda
+
+You need conda 25.5 or newer. If you don't have conda yet, install
+[Miniforge](https://conda-forge.org/download/).
 
 The packages come from the `modelconda` channel, which is built against conda-forge.
 `--override-channels` keeps other channels, such as defaults, out of the environment.
+:::
 
-## Install the plugin
+:::{tab-item} pixi
+:sync: pixi
 
-The `conda model` commands come from the `conda-model` plugin. Install it into your base
-environment, where conda runs:
+You need [pixi](https://pixi.sh/latest/installation/).
+
+The packages come from the `modelconda` channel, which is built against conda-forge, so the
+workspace lists both channels.
+:::
+::::
+
+The packages run on Linux (x86-64 and ARM64), Windows (x86-64), and macOS on Apple Silicon. The
+model in this tutorial, Qwen 2.5 0.5B, downloads **491 MB** of weights on first use.
+
+## Set up
+
+::::{tab-set}
+:sync-group: tool
+
+:::{tab-item} conda
+:sync: conda
+
+Install the `conda-model` plugin into your base environment, where conda runs, then create an
+environment for the model:
 
 ```bash
 conda install -n base --override-channels -c modelconda -c conda-forge conda-model
+conda create -n qwen --override-channels -c modelconda -c conda-forge python=3.13
 ```
+:::
+
+:::{tab-item} pixi
+:sync: pixi
+
+Create a workspace for the model:
+
+```bash
+pixi init qwen -c modelconda -c conda-forge
+cd qwen
+```
+:::
+::::
 
 ## Install the model
 
-Create an environment for the model, then install the model into it:
+::::{tab-set}
+:sync-group: tool
+
+:::{tab-item} conda
+:sync: conda
 
 ```bash
-conda create -n qwen --override-channels -c modelconda -c conda-forge python=3.13
 conda model install -n qwen qwen2.5-0.5b --format gguf --quant q4_k_m \
   --override-channels -c modelconda -c conda-forge
 ```
 
-`--format` and `--quant` pick the GGUF build with Q4_K_M quantization. The model package depends
-on `llamacpp-engine`, which brings in llama.cpp, so conda installs the engine and its runtime in
-the same step. The [architecture graph](../explanation/architecture.md#the-package-graph) shows
-those dependencies.
+`--format` and `--quant` pick the GGUF build with Q4_K_M quantization.
+:::
+
+:::{tab-item} pixi
+:sync: pixi
+
+```bash
+pixi add qwen2.5-0.5b
+```
+
+pixi installs the default build, GGUF with Q4_K_M quantization.
+:::
+::::
+
+The model package depends on `llamacpp-engine`, which brings in llama.cpp, so the engine and its
+runtime come in the same step. The
+[architecture graph](../explanation/architecture.md#the-package-graph) shows those dependencies.
 
 ## Look at what you installed
+
+::::{tab-set}
+:sync-group: tool
+
+:::{tab-item} conda
+:sync: conda
 
 ```bash
 conda model list -n qwen
 conda model info -n qwen qwen2.5-0.5b
 ```
+:::
 
-The model package contains a small pointer file, not the weights. `info` shows what the pointer
-names: the files, their sizes and SHA-256 digests, and the engine.
+:::{tab-item} pixi
+:sync: pixi
+
+```bash
+pixi run cm list
+```
+:::
+::::
+
+The model package contains a small pointer file, not the weights. The pointer names the files,
+their sizes and SHA-256 digests, and the engine. `conda model info` shows all of it.
 
 ## Download the weights
+
+::::{tab-set}
+:sync-group: tool
+
+:::{tab-item} conda
+:sync: conda
 
 ```bash
 conda model fetch -n qwen qwen2.5-0.5b
 ```
+:::
+
+:::{tab-item} pixi
+:sync: pixi
+
+```bash
+pixi run cm fetch qwen2.5-0.5b
+```
+:::
+::::
 
 `fetch` downloads the weights and checks them against the sizes and digests in the pointer. If you
 skip this step, `run` downloads them on first use.
 
 ## Run a prompt
 
+::::{tab-set}
+:sync-group: tool
+
+:::{tab-item} conda
+:sync: conda
+
 ```bash
 conda model run -n qwen qwen2.5-0.5b \
   "Explain why an application might declare its model as a dependency in one sentence."
 ```
+:::
+
+:::{tab-item} pixi
+:sync: pixi
+
+```bash
+pixi run cm run qwen2.5-0.5b \
+  "Explain why an application might declare its model as a dependency in one sentence."
+```
+:::
+::::
 
 llama.cpp generates the answer, and it may also print its own startup and timing output. The model
 is small enough to try the workflow quickly, but its answers aren't a quality benchmark.
@@ -72,7 +176,7 @@ is small enough to try the workflow quickly, but its answers aren't a quality be
 
 - [Install an application](https://modelconda.github.io/examples/tutorials/first-application/)
   that depends on a model, and [run it with workspace tasks](https://modelconda.github.io/examples/how-to/use-workspaces/).
-- Run the model without the plugin: `conda activate qwen`, then
-  `cm run qwen2.5-0.5b "..."`. `cm` comes with the model and also works under
-  [pixi](https://modelconda.github.io/conda-model/pixi/).
-- See every command in [commands and environments](https://modelconda.github.io/conda-model/reference/commands/).
+- `cm` also works in the conda environment without the plugin: `conda activate qwen`, then
+  `cm run qwen2.5-0.5b "..."`.
+- See every command in [commands and environments](https://modelconda.github.io/conda-model/reference/commands/),
+  and more about [pixi](https://modelconda.github.io/conda-model/pixi/).
