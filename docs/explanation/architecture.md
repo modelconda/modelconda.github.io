@@ -119,8 +119,9 @@ flowchart TD
 Declare repeatable application tasks with the
 [workspace guide](https://modelconda.github.io/examples/how-to/use-workspaces/). The
 [command reference](https://modelconda.github.io/conda-model/reference/commands/) explains which commands run in the
-conda host and which run inside the target environment. For a plugin-free
-installation, follow the [Pixi guide](https://modelconda.github.io/conda-model/pixi/).
+conda host and which run inside the target environment. Without the plugin, `cm` from
+`conda-model-core` runs the same models under conda or
+[pixi](https://modelconda.github.io/conda-model/pixi/).
 
 ## What the graph does not guarantee
 

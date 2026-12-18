@@ -1,77 +1,78 @@
 # Your first model
 
-Install a model with `conda model`, inspect its metadata, and run a prompt.
-The plugin lives in the conda tooling host. The model, engine, and `conda-model-core`
-live in a separate target environment.
+Install a model with `conda model`, look at what it installed, and run a prompt.
 
 {{ first_model_demo }}
 
-## Prepare the host
+## Before you start
 
-This walkthrough uses Apple Silicon and the isolated `workspace` tooling host.
-The host installs the released `conda model` plugin from the modelconda channel, not into base.
-Other native runtime platforms are described in the [package catalog](https://modelconda.github.io/recipes/packages/).
+You need conda 25.5 or newer. If you don't have conda yet, install
+[Miniforge](https://conda-forge.org/download/). The packages run on Linux (x86-64 and ARM64),
+Windows (x86-64), and macOS on Apple Silicon.
+
+The model in this tutorial, Qwen 2.5 0.5B, downloads **491 MB** of weights on first use.
+
+The packages come from the `modelconda` channel, which is built against conda-forge.
+`--override-channels` keeps other channels, such as defaults, out of the environment.
+
+## Install the plugin
+
+The `conda model` commands come from the `conda-model` plugin. Install it into your base
+environment, where conda runs:
 
 ```bash
-pixi shell --locked -e workspace
+conda install -n base --override-channels -c modelconda -c conda-forge conda-model
 ```
 
-Run from the repository root.
+## Install the model
 
-The recording uses a fresh Python-only target selected by `$MODEL_PREFIX`.
-The commands below use a fixed example path. Recording preparation downloads the
-weights ahead of time, so the visible `fetch` verifies cached files. The install
-step adds the model and engine to the fresh target.
-
-## Create the target environment
+Create an environment for the model, then install the model into it:
 
 ```bash
-conda create -y -p ./demos/.env/model \
-  --override-channels -c modelconda -c conda-forge python=3.13
-```
-
-## Install the model and its engine
-
-```bash
-conda model install -y -p ./demos/.env/model qwen2.5-0.5b \
-  --format gguf --quant q4_k_m \
+conda create -n qwen --override-channels -c modelconda -c conda-forge python=3.13
+conda model install -n qwen qwen2.5-0.5b --format gguf --quant q4_k_m \
   --override-channels -c modelconda -c conda-forge
 ```
 
-Choose the model format and quantization. Its package pulls in
-`llamacpp-engine` and llama.cpp. The
-[architecture graph](../explanation/architecture.md#the-package-graph) explains
-those dependency edges.
+`--format` and `--quant` pick the GGUF build with Q4_K_M quantization. The model package depends
+on `llamacpp-engine`, which brings in llama.cpp, so conda installs the engine and its runtime in
+the same step. The [architecture graph](../explanation/architecture.md#the-package-graph) shows
+those dependencies.
 
-Weights are lazy by default: installation adds the pointer, and weights download on first use
-or with the explicit `fetch` below. With the plugin, only `CONDA_MODEL_PREFETCH=1` opts into
-install-time prefetch; unset or any other value leaves it off. Conda offline mode skips prefetch
-even with opt-in, and prefetch failures never abort installation.
-
-## Inspect and verify
+## Look at what you installed
 
 ```bash
-conda model list -p ./demos/.env/model
-conda model info -p ./demos/.env/model qwen2.5-0.5b
-conda model fetch -p ./demos/.env/model qwen2.5-0.5b
+conda model list -n qwen
+conda model info -n qwen qwen2.5-0.5b
 ```
 
-`info` describes the installed pointer. `fetch` verifies the declared size and
-SHA-256 before making bytes available for inference. The normal model package
-does not contain the **491 MB** GGUF file.
+The model package contains a small pointer file, not the weights. `info` shows what the pointer
+names: the files, their sizes and SHA-256 digests, and the engine.
+
+## Download the weights
+
+```bash
+conda model fetch -n qwen qwen2.5-0.5b
+```
+
+`fetch` downloads the weights and checks them against the sizes and digests in the pointer. If you
+skip this step, `run` downloads them on first use.
 
 ## Run a prompt
 
 ```bash
-conda model run -p ./demos/.env/model qwen2.5-0.5b \
+conda model run -n qwen qwen2.5-0.5b \
   "Explain why an application might declare its model as a dependency in one sentence."
 ```
 
-Llama.cpp generates the response. This tiny model lets you try the workflow,
-but does not provide a quality benchmark. The native runtime may also print its
-banner and timing information.
+llama.cpp generates the answer, and it may also print its own startup and timing output. The model
+is small enough to try the workflow quickly, but its answers aren't a quality benchmark.
 
-Next, [install an application](https://modelconda.github.io/examples/tutorials/first-application/) that declares the model
-for you, then [run it with workspace tasks](https://modelconda.github.io/examples/how-to/use-workspaces/).
-For exact command forms and the plugin-free `cm` alternative, see
-[commands and environments](https://modelconda.github.io/conda-model/reference/commands/).
+## Next steps
+
+- [Install an application](https://modelconda.github.io/examples/tutorials/first-application/)
+  that depends on a model, and [run it with workspace tasks](https://modelconda.github.io/examples/how-to/use-workspaces/).
+- Run the model without the plugin: `conda activate qwen`, then
+  `cm run qwen2.5-0.5b "..."`. `cm` comes with the model and also works under
+  [pixi](https://modelconda.github.io/conda-model/pixi/).
+- See every command in [commands and environments](https://modelconda.github.io/conda-model/reference/commands/).

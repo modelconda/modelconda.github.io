@@ -17,10 +17,10 @@ pointers own model-specific `engine_args`. Inspect an environment with `cm list 
 includes weight presence, serve metadata, and the declared GPU-memory floor.
 
 :::{important}
-This is an unreleased prototype. Build the checked-in recipes to try it locally.
-There is no published project channel yet. Hardware requirements can reject
-incompatible installations, but VRAM checks require the optional plugin and
-reported capacity. Real NVIDIA inference remains unverified.
+ModelConda is in an early release. The packages are published to the `modelconda` channel for
+Linux (x86-64 and ARM64), Windows (x86-64), and macOS on Apple Silicon. The solver refuses builds
+that need more GPU memory than the machine has only when the optional `conda model` plugin is
+installed and can read the GPU's capacity. Inference on NVIDIA GPUs hasn't been verified yet.
 :::
 
 ::::{grid} 1 2 2 2
