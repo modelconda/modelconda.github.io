@@ -1,36 +1,35 @@
 # Why make a model a dependency
 
-**Short version:** if you ship software that needs a specific model, today you ship a README:
-"also install Ollama, also run `ollama pull X`, also match the version, also make sure the daemon's
-up." That out-of-band checklist exists because Ollama isn't a package manager, so there's no
-dependency edge to draw. conda-model draws that edge. Your tool declares the model, and one
-`conda install` brings the tool, the model, and a compatible engine, matched to your hardware,
-refused when declared compatibility requirements cannot be satisfied. VRAM checks
-require the plugin and reported capacity, and do not predict every runtime failure.
+If you ship software that needs a specific model, today you also ship instructions: install Ollama,
+run `ollama pull X`, match the version, and make sure the daemon is running. That checklist exists
+because Ollama isn't a package manager, so there's no way to declare the model as a dependency.
+conda-model adds that dependency. Your tool declares the model, and one `conda install` brings the
+tool, the model, and a compatible engine for your hardware. The install is refused when the
+declared compatibility requirements can't be met. GPU memory checks need the plugin and a GPU that
+reports its capacity, and they don't predict every runtime failure.
 
-This is a POC. It's aimed at people who **distribute or reproduce** software that depends on a model,
-not at someone who just wants to chat with a model on their laptop. `ollama run qwen2.5` wins that
-job and we don't try to beat it.
+ModelConda is in an early release. It's for people who distribute or reproduce software that
+depends on a model. If you just want to chat with a model on your laptop, `ollama run qwen2.5` does
+that well and we don't try to compete with it.
 
-## The friction, precisely
+## What's missing without a dependency
 
-Ollama serves a model to a human at a prompt, or to an app over localhost HTTP. It has no notion of
-"package A requires model B," because it isn't a package manager. So when your distributable needs a
+Ollama serves a model to a person at a prompt, or to an app over HTTP on localhost. It has no way to
+say "package A requires model B", because it isn't a package manager. So when your software needs a
 model:
 
-|                        | With Ollama (README choreography)     | With conda-model (a dependency)          |
-|------------------------|---------------------------------------|------------------------------------------|
-| Declare the need       | prose in your README                  | `depends: [the-model, a-compatible-engine]` |
-| User installs your tool| `pip install yourtool` — no model     | `conda install yourtool` — model included |
-| Get the model          | user runs `ollama pull X` by hand     | resolved in the same solve               |
-| Engine                 | user installs/matches it separately   | resolved in the same solve               |
-| Wrong hardware         | discovers at runtime, if ever         | declared requirements checked before installation, capacity checks need the plugin |
-| Reproduce on CI        | install Ollama + pull + hope tag matches | it's in the lockfile                  |
+| | With Ollama (instructions in the README) | With conda-model (a dependency) |
+|---|---|---|
+| Declare the need | prose in your README | `depends: [the-model, a-compatible-engine]` |
+| User installs your tool | `pip install yourtool`, without the model | `conda install yourtool`, with the model |
+| Get the model | user runs `ollama pull X` by hand | resolved in the same solve |
+| Engine | user installs and matches it separately | resolved in the same solve |
+| Wrong hardware | found at runtime, if at all | declared requirements checked before installation, capacity checks need the plugin |
+| Reproduce on CI | install Ollama, pull, and hope the tag still matches | it's in the lock file |
 
-The gap isn't that Ollama is slow. It's that the dependency edge **doesn't exist** in Ollama at all.
-Drawing that edge is the entire point.
+Speed isn't the issue. Ollama has no dependency to declare, and conda-model adds one.
 
-## The hero: a package that depends on a model
+## A package that depends on a model
 
 `doc-summarizer` is an ordinary conda package. Its recipe declares:
 
@@ -44,94 +43,97 @@ requirements:
 One install brings the whole stack:
 
 ```console
-$ conda install doc-summarizer
+$ conda install -c modelconda doc-summarizer
 The following NEW packages will be INSTALLED:
-  doc-summarizer     ::doc-summarizer-2.1.0
-  conda-model-core ::conda-model-core-0.1.0
-  llamacpp-engine    ::llamacpp-engine-0.3.0
-  qwen2.5-0.5b  ::qwen2.5-0.5b-1.0.0
-  llama.cpp          pkgs/main::llama.cpp-...      # the real runtime, from defaults
+  doc-summarizer     modelconda::doc-summarizer-2.1.0-py_0
+  conda-model-core   modelconda::conda-model-core-0.2.0-py_0
+  llamacpp-engine    modelconda::llamacpp-engine-0.3.0-h1
+  qwen2.5-0.5b       modelconda::qwen2.5-0.5b-1.0.0-gguf_q4km_74a4da8_1101
+  model-format       modelconda::model-format-1.0-gguf_0
+  llama.cpp          conda-forge::llama.cpp-13209-...      # the runtime, from conda-forge
 ```
 
-Your user typed one command they already know. The model and its engine are now in the same
-environment and lockfile as the tool. It is plain `conda install`. The model is a dependency.
+Your user runs one command they already know, and the model and its engine end up in the same
+environment and lock file as the tool.
 
 ### It won't install where it can't run
 
-Make the model a GPU-only one, and the tool inherits that constraint transitively. On a machine with
-no NVIDIA GPU, the whole thing is refused **before anything installs**:
+If the model is GPU-only, the tool inherits that requirement. On a machine without an NVIDIA GPU,
+the install is refused before anything is installed:
 
 ```console
 $ conda install "qwen2.5-7b[build=gptq_*]"   # GPTQ → vllm-engine → __cuda / __gpu_mem
 LibMambaUnsatisfiableError: nothing provides __cuda >=12 needed by vllm-engine
 ```
 
-A README cannot express or Ollama enforce a refusal to install on hardware that cannot run a
-distributable. The solver applies that refusal transitively from a single `depends` edge.
+A README can't express that refusal, and Ollama can't enforce it. The solver applies it through a
+single `depends` entry.
 
-## Two more wins
+## Reproducibility
 
-**Reproducibility.** The Ollama model lives *outside* your environment, so your lockfile is silent on
-which mutable tag was pulled. With conda-model the model package, engine, and runtime are pinned in
-the same lockfile as your deps:
+An Ollama model lives outside your environment, so your lock file doesn't record which tag was
+pulled. With conda-model, the model package, the engine, and the runtime are pinned in the same lock
+file as your other dependencies:
 
 ```bash
 conda list --explicit > env.lock     # your deps AND the model + engine + runtime, by build hash
 conda create -n ci --file env.lock   # CI rebuilds it exactly
 ```
 
-And "the same lockfile" means "the same weights," not just the same package metadata. Each model
-package pins its weights to an **immutable commit** (not a mutable branch), and every file is
-**verified by SHA-256 on fetch** — a mismatch is discarded, never linked into the env. So the
-kilobyte lockfile transitively fixes the multi-gigabyte weights too.
+The same lock file also means the same weights. Each model package pins its weights to an immutable
+commit, not a branch, and every file is checked against its SHA-256 digest when it's downloaded. A
+file that doesn't match is discarded and never linked into the environment. So a lock file of a few
+kilobytes also fixes weights of several gigabytes.
 
-**No two-runtime problem.** A developer who needs vLLM throughput or a GPU format Ollama does not
-serve would run two runtimes with two CUDA-management paths side by side.
-conda-model keeps every engine, including llama.cpp and vLLM, inside the one solver that already manages
-their CUDA.
+## One runtime instead of two
 
-## The choice: refuse, don't silently fall back
+A developer who needs vLLM's throughput, or a GPU format that Ollama doesn't serve, would otherwise
+run two runtimes that each manage CUDA their own way. conda-model keeps every engine, including
+llama.cpp and vLLM, in the one solver that already manages their CUDA.
 
-llama.cpp/Ollama quietly run on CPU when the GPU path is unavailable. A 40×-slower silent CPU fallback
-may suit a tinkerer but is unsuitable for CI or a latency SLA. conda-model defaults to **refusing**
-because that suits its intended user. It is not a claim that refusal is universally better.
+## Refusing instead of falling back
 
-## Honest scope
+llama.cpp and Ollama quietly run on the CPU when the GPU path isn't available. A CPU fallback that's
+40× slower may be fine for experimenting, but not for CI or a latency target. conda-model refuses by
+default because that suits the people it's for. That doesn't make refusing the right choice
+everywhere.
 
-- **For shipping and reproducing**, rather than interactive personal use. For chatting on a laptop,
-  Ollama is the better fit.
-- **Best for a governed, curated catalog:** a few blessed variants per model. conda routinely ships ~2 GB
-  artifacts. It does not mirror all of Hugging Face's quant zoo because conda has no chunk-level dedup
-  (use Xet/OCI for that).
-- **It matches and installs; it does not operate a fleet.** conda owns no daemon, no PID tracking,
-  no restart-on-crash. `conda model serve` is a thin foreground hand-off to the engine's own server
-  (Ctrl-C stops it), not a supervised service.
+## Scope
 
-## What this is today, and what the standard makes it
+- It's for shipping and reproducing software. For chatting on a laptop, Ollama is the better fit.
+- It works best with a curated catalog that offers a few builds per model. conda routinely ships
+  artifacts of about 2 GB, but it doesn't mirror every quantization on Hugging Face, because conda
+  has no chunk-level deduplication. Xet or OCI registries handle that better.
+- It matches and installs, but it doesn't run a fleet. conda has no daemon, no process tracking, and
+  no restart after a crash. `conda model serve` hands off to the engine's own server in the
+  foreground (Ctrl-C stops it), and isn't a supervised service.
 
-The mechanism is real and tested now with the `conda-model` on stock conda. A small standard
-adopted by other managers would broaden it from "conda plus a plugin" to "an ecosystem primitive."
-Two horizons, kept separate so the claim stays honest:
+## What works now and what a standard would add
 
-**Today, with the plugin (built and tested):**
-- A model resolves as a `depends` edge. Format, engine, and hardware gates refuse an unrunnable stack
-  before installation.
-- Weights pin to an immutable commit and are SHA-256-verified on fetch, so the lockfile reproduces
-  the exact bytes.
-- Conda-libmamba-solver 26.7 and newer enforce the plugin's `__gpu_mem` constraint natively. Earlier
+The mechanism works and is tested today with the `conda-model` plugin on stock conda. A standard
+that other package managers adopt would make it work the same way everywhere.
+
+With the plugin today:
+
+- A model resolves as a `depends` entry. Format, engine, and hardware requirements refuse a stack
+  that can't run before anything is installed.
+- Weights are pinned to an immutable commit and checked against their SHA-256 digests when
+  downloaded, so the lock file reproduces the exact bytes.
+- conda-libmamba-solver 26.7 and newer enforce the plugin's `__gpu_mem` constraint natively. Earlier
   solver releases and the classic solver use the plugin's post-solve compatibility check. Without
-  the plugin, pixi and mamba do not report `__gpu_mem`, so the same packages remain installable.
+  the plugin, pixi and mamba don't report `__gpu_mem`, so the same packages remain installable.
 
-**What community adoption of the standard adds:**
-- **A CEP for standard weight-fetch + model metadata**, so pixi and mamba resolve and fetch models
-  natively, with no per-manager CLI shim or plugin required for the VRAM gate.
-- **A standard `__gpu_mem` reporter across clients**, making the existing declarative VRAM constraint
-  available without a conda-specific plugin.
-- **A hosted, governed catalog** that serves weights end to end, closing the
-  runtime dependency on a third-party host for air-gapped and enterprise use.
+What a standard adopted by the community would add:
 
-The path from the first list to the second is adoption. The packaging convention already works under
-conda, mamba, and pixi.
+- A CEP for fetching weights and for model metadata, so pixi and mamba resolve and fetch models
+  natively, without a plugin for the GPU memory check.
+- A standard `__gpu_mem` reporter in every client, so the GPU memory constraint works without a
+  conda-specific plugin.
+- A hosted, curated catalog that serves the weights itself, so air-gapped and enterprise users
+  don't depend on a third-party host at run time.
 
-For the mechanics of the pointer file, solver matching, and run handoff, see
-[how-it-works.md](https://modelconda.github.io/conda-model/how-it-works/).
+Getting from the first list to the second needs adoption. The packaging convention already works
+under conda, mamba, and pixi.
+
+For how the pointer file, solver matching, and the hand-off to the engine work, see
+[how it works](https://modelconda.github.io/conda-model/how-it-works/).

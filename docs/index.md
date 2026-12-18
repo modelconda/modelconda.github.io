@@ -1,20 +1,18 @@
 # ModelConda
 
-Declare the model your application needs as a package dependency. Conda installs
-the application with a compatible inference engine and native runtime.
+Declare the model your application needs as a package dependency, and conda installs the
+application together with the model, a compatible inference engine, and its native runtime.
 
-Model packages contain small pointers to weight files at immutable revisions.
-Installation is lazy by default: weights download on first `run`/`chat`/`serve`/`decide`
-or explicit `fetch`. `conda-model-core` checks their size and SHA-256 digest before inference.
+A model package contains a small pointer to the weight files at a fixed revision, not the weights
+themselves. The weights download the first time the model runs, or when you fetch them, and
+`conda-model-core` checks each file's size and SHA-256 digest before the engine sees it.
 
-With the conda plugin, `CONDA_MODEL_PREFETCH=1` is the only opt-in for install-time
-prefetch; unset or any other value leaves it off. Conda offline mode skips prefetch
-even with opt-in, and prefetch failures never abort installation.
-
-Engine packages install [serve descriptors](https://modelconda.github.io/conda-model/how-it-works/#engine-descriptor-contract), while
-pointers own model-specific `engine_args`. Inspect an environment with `cm list [--json]` or
-`conda model list --json`; the [JSON inventory](https://modelconda.github.io/conda-model/reference/commands/#installed-model-inventory)
-includes weight presence, serve metadata, and the declared GPU-memory floor.
+```bash
+conda install -n base -c modelconda conda-model
+conda create -n qwen
+conda model install -n qwen -c modelconda qwen2.5-0.5b
+conda model run -n qwen qwen2.5-0.5b "In one sentence, what is conda?"
+```
 
 :::{important}
 ModelConda is in an early release. The packages are published to the `modelconda` channel for
