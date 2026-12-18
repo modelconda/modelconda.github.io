@@ -17,8 +17,8 @@ def test_docs_use_local_mermaid() -> None:
 def test_recordings_embed_gifs() -> None:
     root = Path(__file__).resolve().parents[2]
     config = runpy.run_path(str(root / "docs" / "conf.py"))
-    for name in ("application",):
-        embed = config["myst_substitutions"][f"{name}_demo"]
+    for name in ("first-model",):
+        embed = config["myst_substitutions"][f"{name.replace('-', '_')}_demo"]
         assert f"../../{name}.gif" in embed
         assert "<img " in embed
         assert "<video" not in embed
